@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A surprise for you ❤</title>
+<meta name="claude:search" content="A New Year 2027 surprise card from Shishupal Singh. Enter your name, then open an envelope, grow a garden, pop balloons, open gifts, blow out candles, read a letter and watch fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:#1b0628}
+*{box-sizing:inherit}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(circle at 50% 35%,#6a1450,#1b0628 72%);color:#fff4ea;font:500 1.05rem/1.7 Quicksand,sans-serif;text-align:center;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;z-index:1;height:100%;overflow:auto;display:flex;padding:56px 20px 20px}
+section{margin:auto;width:100%;max-width:430px}
+.fin main{padding-top:34vh}
+h1{font:400 clamp(2.6rem,12vw,4rem)/1.2 'Great Vibes',cursive;color:#ffd36e;margin:6px 0;overflow-wrap:anywhere}
+p{margin:10px 0;min-height:1.7em}
+button,input{font-family:Quicksand,sans-serif}
+button{cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid #ffd36e;outline-offset:3px}
+input{width:100%;font-size:1.3rem;text-align:center;padding:13px;border-radius:30px;border:2px solid #ffd36e;background:#ffffff14;color:#fff;margin:8px 0 14px}
+.go{font-weight:700;font-size:1rem;background:#ff3d71;border:0;border-radius:30px;padding:13px 28px;box-shadow:0 6px 30px #ff3d7188}
+.big{background:none;border:0;font-size:3.6rem;padding:8px;transition:transform .2s}
+.big:active{transform:scale(1.3)}.big:disabled{cursor:default}
+.hero{font-size:8rem;filter:drop-shadow(0 0 28px #ff3d71);animation:beat 1.2s infinite}
+@keyframes beat{15%,45%{transform:scale(1.12)}30%{transform:scale(1)}}
+.float{display:inline-block;animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-16px)}}
+.up{animation:up 3.5s ease-in forwards}
+@keyframes up{to{transform:translateY(-75vh) scale(.5);opacity:0}}
+.letter{background:#fff6e9;color:#4a1738;border-radius:6px;padding:22px 20px;text-align:left;box-shadow:0 18px 50px #0008;white-space:pre-line}
+.sign{font:400 2.2rem 'Great Vibes',cursive;color:#c2185b;text-align:right;min-height:0}
+#sound{position:fixed;z-index:2;right:14px;top:calc(12px + env(safe-area-inset-top,0px));background:#ffffff1a;border:0;border-radius:20px;padding:6px 14px}
+#bar{color:#ffd36e;letter-spacing:6px;font-size:.7rem}
+#stage>.sign{color:#ffd36e;text-align:center}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.hero,.float,.up{animation:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<button id="sound" hidden>🎵 Soft song</button>
+<main><section>
+<h1 id="hi"></h1><p id="msg" aria-live="polite"></p><div id="stage"></div>
+<button id="next" class="go" hidden></button><p id="bar"></p>
+</section></main>
+<script>
+const FROM='Shishupal Singh';
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,parts=[],flowers=[],dots=[],who='',step=0,timers=[],typing,ac,music,muted=false,fin=false;
+const rnd=(a,b)=>a+Math.random()*(b-a),cols=['#ff3d71','#ff9ebb','#ffd36e','#c77dff','#fff4ea'],pick=()=>cols[Math.random()*5|0];
+const stars=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*6]);
+const petals=Array.from({length:calm?0:18},()=>({x:Math.random(),y:Math.random(),s:rnd(5,10),v:rnd(.0006,.0016),a:rnd(0,6)}));
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);if(fin)writeName()}
+const later=(f,t)=>timers.push(setTimeout(f,t));
+function tone(f,v,len){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch(e){}}
+const note=i=>tone([523,587,659,784,880,1047][i%6],.14,.8);
+const soft=[262,330,392,523,220,262,330,440,175,220,262,349,196,247,294,392];
+const party=[523,0,659,784,880,784,659,0,587,0,698,880,988,880,784,0,659,0,784,1047,988,784,880,0,698,880,784,659,587,659,523,0],bass=[131,175,147,196,165,220,175,196];
+let song=0;
+function setSong(n){song=n;muted=n===2;$('sound').textContent=['🎵 Soft song','🎉 Party song','🔇 Music off'][n]}
+function startMusic(){if(music)return;let i=0;setSong(song);music=setInterval(()=>{const k=i++;if(document.hidden)return;if(song===0){if(k%2===0)tone(soft[k/2%16],.05,1.4)}else if(song===1){const f=party[k%32];if(f)tone(f,.07,.35);if(k%4===0)tone(bass[(k/4|0)%8],.12,.5);if(k%2===0)tone(65,.12,.12)}},210);$('sound').hidden=false}
+$('sound').onclick=()=>setSong((song+1)%3);
+function say(t,el=$('msg'),speed=28,done){clearInterval(typing);let i=0;const a=Array.from(t);el.textContent='';typing=setInterval(()=>{el.textContent+=a[i++];if(i>=a.length){clearInterval(typing);done&&done()}},speed)}
+const title=t=>$('hi').textContent=t;
+function ready(label){$('next').textContent=label;$('next').hidden=false}
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls;e.textContent=text;$('stage').append(e);return e}
+function btn(text,label,fn,cls='big'){const e=el('button',cls,text);e.setAttribute('aria-label',label);e.onclick=()=>fn(e);return e}
+function burst(px,py,n,heart){const col=pick();for(let i=0;i<n;i++){const a=i/n*6.283,s=heart?.3:rnd(1,5);
+parts.push({x:px,y:py,l:1,col:heart?'#ff3d71':col,vx:heart?16*Math.sin(a)**3*s:Math.cos(a)*s,vy:heart?-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*s:Math.sin(a)*s})}}
+function flower(px,py){flowers.push({x:px,y:py,r:rnd(14,34),t:0,col:pick()});if(flowers.length>60)flowers.shift()}
+function writeName(){const o=document.createElement('canvas'),g=o.getContext('2d');o.width=W;o.height=H;
+let f=110;g.font=f+"px 'Great Vibes',cursive";f=Math.min(f,f*(W-40)/g.measureText(who).width);
+g.font=f+"px 'Great Vibes',cursive";g.textAlign='center';g.textBaseline='middle';g.fillText(who,W/2,H*.19);
+const d=g.getImageData(0,0,W,H).data;dots=[];for(let y=0;y<H*.34;y+=3)for(let px=0;px<W;px+=3)if(d[(y*(W|0)+px)*4+3]>128)dots.push({x:rnd(0,W),y:rnd(0,H),tx:px,ty:y,col:Math.random()<.7?'#ffd36e':'#ff9ebb'})}
+function left(){const ms=new Date(2027,0,1)-new Date();if(ms<=0)return'2027 is here, and my first wish is for you 🎉';const s=ms/1000|0;return'2027 arrives in '+(s/86400>=1?(s/86400|0)+'d ':'')+(s/3600%24|0)+'h '+(s/60%60|0)+'m '+s%60+'s'}
+
+const scenes=[
+()=>{title('Someone has a surprise for you');say('First, tell me your name.');
+ const i=el('input','','');i.placeholder='Your name';i.maxLength=24;i.setAttribute('aria-label','Your name');
+ try{i.value=decodeURIComponent(location.hash.slice(1)).replace(/-/g,' ').slice(0,24)}catch(e){}
+ const start=()=>{who=i.value.trim();if(!who){say('Please type your name, I made this only for you 😊');i.focus();return}startMusic();go(1)};
+ i.onkeydown=e=>{if(e.key==='Enter')start()};btn('Open my surprise','Open my surprise',start,'go')},
+()=>{title('Hello, '+who);say('A letter of happiness from '+FROM+'. Tap to open it.');
+ btn('💌','Open the envelope',e=>{e.disabled=true;note(0);e.textContent='💖';burst(W/2,H/2,90,true);later(()=>go(2),1300)},'big hero')},
+()=>{title(who+'’s garden');say('Tap the seed five times.');let k=0;
+ btn('🌱','Water the seed',e=>{if(k>=5)return;e.textContent=['🌿','🌷','🌹','🌻','💐'][k];note(k++);for(let i=0;i<5;i++)flower(rnd(0,W),i%2?rnd(0,H*.14):rnd(H*.84,H));if(k===5){say(who+', may your year bloom just like this.');ready('Play with balloons')}})},
+()=>{title('Pop the balloons');say('Each one holds something I want to tell you.');let k=0;
+ ['Your smile can brighten anyone’s day.','You have a truly kind heart.','You are stronger than you think.','The world is nicer with you in it.'].forEach((t,j)=>{const b=btn('🎈','Balloon '+(j+1),e=>{e.textContent='✨';e.disabled=true;note(j);burst(rnd(W*.2,W*.8),H*.35,45);say(who+', '+t[0].toLowerCase()+t.slice(1));if(++k===4)ready('Show my gifts')},'big float');b.style.animationDelay=j*.4+'s'})},
+()=>{title('Three gifts for '+who);say('Open each one.');let k=0;
+ [['😊','Happiness: may you laugh till your tummy hurts.'],['💪','Health: may you and your family stay safe and strong.'],['🏆','Success: may your hard work finally shine.']].forEach(([icon,t],j)=>btn('🎁','Gift '+(j+1),e=>{e.textContent=icon;e.disabled=true;note(j+2);burst(W/2,H/2,50);say(t);if(++k===3)ready('Cut the cake')}))},
+()=>{title('Make a wish, '+who);say('Close your eyes, wish, then tap each candle to blow it out.');let k=0;
+ for(let j=0;j<3;j++)btn('🕯️','Candle '+(j+1),e=>{e.textContent='💨';e.disabled=true;note(j);if(++k===3){$('stage').innerHTML='';el('div','hero','🎂');burst(W/2,H/2,90);say('I hope every wish of yours comes true.');ready('Send my wish to the sky')}})},
+()=>{title('Your sky lantern');say('Tap the lantern and let it fly.');
+ btn('🏮','Release the lantern',e=>{e.disabled=true;e.classList.add('up');note(4);say('Your wish is on its way to the stars ✨');later(()=>ready('Read my letter'),2500)},'big hero')},
+()=>{title('A letter for you');say('');const box=el('div','letter',''),p=document.createElement('p'),s=document.createElement('p');s.className='sign';box.append(p,s);
+ say('Dear '+who+',\n\nBefore this year ends, I wanted to stop and wish you personally. I hope 2027 treats you gently, brings you good people, brave days and many reasons to smile.\n\nWhenever life feels heavy, remember that someone is cheering for you.\n\nHappy New Year!',p,28,()=>{s.textContent='— '+FROM;burst(W/2,H*.7,60,true);ready('The final surprise')})},
+()=>{title('');say('Look up at the sky…');let k=3;(function count(){if(k){title(k);note(3-k);k--;later(count,900);return}
+ fin=true;document.body.classList.add('fin');if(!muted)setSong(1);writeName();title('Happy New Year 2027');note(5);burst(W/2,H/2,110,true);for(let i=0;i<20;i++)flower(rnd(0,W),rnd(H*.86,H));
+ say(who+', of all the people I could wish today, I’m really glad to be wishing you. Stay happy, always ❤');
+ el('p','sign','').textContent='With warm wishes, '+FROM;const t=el('p','','');t.textContent=left();const iv=setInterval(()=>{if(!t.isConnected)return clearInterval(iv);t.textContent=left()},1000);
+ btn('🤗','Send a hug',()=>{note(5);burst(rnd(0,W),rnd(H*.3,H*.8),60,true);say('Hug received! Now go tell '+FROM+' you saw this 😄')});ready('Watch again')})()}];
+
+function go(n){step=n;timers.forEach(clearTimeout);timers=[];clearInterval(typing);parts=[];dots=[];fin=false;if(n<3)flowers=[];document.body.classList.remove('fin');$('stage').innerHTML='';$('next').hidden=true;$('bar').textContent=n?'●'.repeat(n)+'○'.repeat(8-n):'';scenes[n]();document.querySelector('main').scrollTop=0}
+$('next').onclick=()=>go(step===8?1:step+1);
+addEventListener('pointerdown',e=>{if(fin&&!e.target.closest('button')){burst(e.clientX,e.clientY,35);flower(e.clientX,e.clientY)}});
+addEventListener('hashchange',()=>go(0));addEventListener('resize',size);
+setInterval(()=>{if(fin&&!document.hidden&&!calm)burst(rnd(0,W),rnd(0,H*.5),45,Math.random()<.3)},800);
+function draw(now){x.clearRect(0,0,W,H);x.fillStyle='#fff';
+for(const s of stars){x.globalAlpha=.25+.25*Math.sin(now/600+s[2]);x.fillRect(s[0]*W,s[1]*H,2,2)}
+x.globalAlpha=.4;x.fillStyle='#ff9ebb';for(const p of petals){p.y=(p.y+p.v)%1;p.a+=.02;x.beginPath();x.ellipse(p.x*W+Math.sin(p.a)*20,p.y*H,p.s,p.s/2,p.a,0,7);x.fill()}
+x.globalAlpha=1;for(const f of flowers){f.t+=.016;const k=Math.min(1,f.t);x.save();x.translate(f.x,f.y);x.rotate(f.t*.2);x.scale(k,k);x.fillStyle=f.col;
+for(let i=0;i<6;i++){x.rotate(1.047);x.beginPath();x.ellipse(0,f.r*.6,f.r*.35,f.r*.6,0,0,7);x.fill()}
+x.fillStyle='#ffb703';x.beginPath();x.arc(0,0,f.r*.3,0,7);x.fill();x.restore()}
+parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy=p.vy*.98+.02;p.l-=.011;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()}
+x.globalAlpha=1;for(const d of dots){d.x+=(d.tx-d.x)*(calm?1:.045);d.y+=(d.ty-d.y)*(calm?1:.045);x.fillStyle=d.col;x.fillRect(d.x,d.y,2.6,2.6)}
+requestAnimationFrame(draw)}
+size();go(0);requestAnimationFrame(draw);
+</script>
+</body></html>
